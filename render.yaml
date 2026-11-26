@@ -1,0 +1,97 @@
+services:
+  - type: web
+    name: smarthire-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CORS_ORIGIN
+        sync: false
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: smarthire-ai-service
+          property: hostport
+      - key: AI_SERVICE_TIMEOUT_MS
+        value: 5000
+      - key: AI_PROCESS_TIMEOUT_MS
+        value: 60000
+      - key: AI_SERVICE_INTERNAL_KEY
+        sync: false
+      - key: BACKEND_PUBLIC_URL
+        sync: false
+      - key: AUTO_TRIGGER_EVALUATION
+        value: "false"
+      - key: STORAGE_PROVIDER
+        value: s3
+      - key: STORAGE_LOCAL_DIR
+        value: /var/data/resumes
+      - key: MAX_RESUME_SIZE_MB
+        value: 5
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        value: us-east-1
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+
+  - type: web
+    name: smarthire-ai-service
+    runtime: python
+    rootDir: ai-service
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: CORS_ORIGINS
+        sync: false
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: ALLOWED_RESUME_HOSTS
+        value: onrender.com,localhost,127.0.0.1
+      - key: CHROMA_MODE
+        value: cloud
+      - key: CHROMA_PERSIST_DIR
+        value: /var/data/chroma
+      - key: CHROMA_HOST
+        sync: false
+      - key: CHROMA_API_KEY
+        sync: false
+      - key: CHROMA_TENANT
+        value: default_tenant
+      - key: CHROMA_DATABASE
+        value: default_database
+      - key: EMBEDDING_MODEL_NAME
+        value: sentence-transformers/all-MiniLM-L6-v2
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: EVALUATION_MAX_RETRIES
+        value: 2
+      - key: EVALUATION_MAX_CONCURRENCY
+        value: 4
+      - key: OPENAI_API_KEY
+        sync: false
